@@ -123,8 +123,23 @@ public sealed class CatalogoService(ICatalogoRepository repo, ILecturaCache cach
         }, ct);
     public async Task<IReadOnlyList<ImagenPublicacion>> Imagenes(Guid id, CancellationToken ct)
     {
-        if (!await repo.Visible(id, ct)) throw CatalogoException.NoEncontrado();
-        return await cache.Obtener($"imagenes:{id}:" + await repo.RevisionPublica(ct), token => repo.Imagenes(id, token), ct);
+        if (!await repo.Visible(id, ct))
+            throw CatalogoException.NoEncontrado();
+    
+        return await cache.Obtener(
+            $"imagenes:{id}:" + await repo.RevisionPublica(ct),
+            token => repo.Imagenes(id, token), ct);
+    }
+    
+    public async Task<IReadOnlyList<ImagenPublicacion>> ImagenesPropias(
+        Guid id, Guid actor, CancellationToken ct)
+    {
+        var publicacion = await repo.Obtener(id, ct)
+            ?? throw CatalogoException.NoEncontrado();
+    
+        ExigirPropietario(publicacion, actor);
+    
+        return await repo.Imagenes(id, ct);
     }
     public async Task<ImagenPublicacion> SubirImagen(Guid id, Guid actor, byte[] bytes, string mime, CancellationToken ct)
     {
