@@ -61,7 +61,14 @@ public sealed class CatalogoController(CatalogoService service) : ControllerBase
     }
     [AllowAnonymous, HttpGet("publicaciones/{publicacionId}/imagenes")]
     public async Task<IActionResult> Imagenes(string publicacionId, CancellationToken ct)
-        => Ok((await service.Imagenes(Solicitudes.Uuid(publicacionId), ct)).Select(ImagenResponse.De));
+        => Ok((await service.Imagenes(
+            Solicitudes.Uuid(publicacionId), ct)).Select(ImagenResponse.De));
+    
+    [HttpGet("mis-publicaciones/{publicacionId}/imagenes")]
+    public async Task<IActionResult> ImagenesPropias(
+        string publicacionId, CancellationToken ct)
+        => Ok((await service.ImagenesPropias(
+            Solicitudes.Uuid(publicacionId), Actor, ct)).Select(ImagenResponse.De));
     [HttpPost("publicaciones/{publicacionId}/imagenes"), RequestSizeLimit(6 * 1024 * 1024)]
     [RequestFormLimits(MultipartBodyLengthLimit = 6 * 1024 * 1024)]
     public async Task<IActionResult> SubirImagen(string publicacionId, IFormFile file, CancellationToken ct)
